@@ -1,0 +1,8 @@
+Request a replacement laptop
+In Atlas Service Catalog choose Hardware, then Laptop replacement. Include the asset tag and business reason. Your manager must approve the request before IT schedules an exchange.
+
+Install software or request admin rights
+Search Company Portal for the approved app and select Install. For unlisted software submit a Software review in Atlas with the vendor and business justification. Permanent local administrator access is prohibited.
+
+Lost or stolen company laptop
+Call the security desk at extension 7711 immediately and provide the asset tag if available. Security will initiate a remote lock. File an incident in Atlas within one hour.

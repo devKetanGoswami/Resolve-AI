@@ -1,0 +1,8 @@
+Reset a forgotten password or unlock an account
+Choose Forgot password on the Atlas sign-in screen. Verify your identity with the authenticator, set a new passphrase of at least 14 characters and wait five minutes before signing in again.
+
+Replace a lost phone or reset MFA
+Call the identity desk at extension 4400 for identity verification. The desk revokes the old authenticator before you enroll a new device. Never share a one-time code.
+
+Report suspicious email or phishing
+Use Report phishing in the mail toolbar. Do not open links or attachments. If you entered credentials, call extension 4400 immediately.

@@ -1,0 +1,5 @@
+Connect to guest Wi-Fi
+Select Atlas-Guest, enter your visitor email and ask reception for a daily access code. Guest Wi-Fi expires at midnight and cannot reach internal resources.
+
+Set up a network printer
+Open Company Portal, select Printers and choose the queue matching the floor label. Tap your badge on the printer to release a job.

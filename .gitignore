@@ -1,0 +1,14 @@
+.venv/
+.env*
+!.env.example
+node_modules/
+dist/
+models/
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.log
+*.db*
+.local/

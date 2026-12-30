@@ -1,0 +1,5 @@
+Connect to the corporate VPN
+Open Northstar Connect, select the Atlas gateway and sign in with your work account. Approve the push on your registered phone. A green shield confirms the VPN is connected.
+
+VPN connection failure or error 809
+Disconnect the VPN, switch to a trusted network and retry the Atlas gateway. If error 809 persists, send the service desk the error code and time. Never disable the firewall.
