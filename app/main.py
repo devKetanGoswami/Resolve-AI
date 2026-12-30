@@ -79,7 +79,8 @@ class Confirmation(BaseModel):
 def health():
     return {
         "ready": True,
-        "web": bool(os.getenv("TAVILY_API_KEY")),
+        "tavily": bool(os.getenv("TAVILY_API_KEY")),
+        "learn": True,
         "groq": bool(os.getenv("GROQ_API_KEY")),
     }
 

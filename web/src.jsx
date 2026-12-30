@@ -84,7 +84,13 @@ function Turn({ t, confirm }) {
       <p className="my-4 leading-7">
         {t.answer}
         {t.sources.length > 0 && (
-          <a href={"#s" + t.id} className="citation">
+          <a
+            href={"#s" + t.id}
+            className="citation"
+            onClick={() => {
+              document.getElementById("s" + t.id).open = true;
+            }}
+          >
             [1]
           </a>
         )}

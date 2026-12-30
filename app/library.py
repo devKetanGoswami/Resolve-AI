@@ -54,6 +54,10 @@ def split(name, raw):
             words = paragraph.split()
             for start in range(0, len(words), 110):
                 excerpt = " ".join(words[start : start + 125])
+                if label == "Text" and start == 0 and "\n" in paragraph.strip():
+                    heading = paragraph.strip().splitlines()[0].strip()
+                    if len(heading) < 90 and excerpt.startswith(heading + " "):
+                        excerpt = heading + "\n" + excerpt[len(heading) + 1 :]
                 if len(excerpt) > 1800 or len(result) >= 48:
                     raise ValueError
                 result.append((f"{label} · §{len(result) + 1}", excerpt))

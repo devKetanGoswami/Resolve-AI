@@ -434,3 +434,6 @@ h2 {
     font-size: 16px;
   }
 }
+article p {
+  white-space: pre-line;
+}

@@ -12,6 +12,40 @@ PUBLIC = {
     "outlook": ("Microsoft Outlook automatic replies", "support.microsoft.com"),
 }
 
+COMMANDS = ("ipconfig", "nslookup", "hostname", "tracert")
+
+
+def command_reference(topic):
+    """Allow only known commands and the exact Microsoft Learn result page."""
+    if topic not in COMMANDS:
+        return None
+    command = COMMANDS[COMMANDS.index(topic)]
+    expected = (
+        "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/"
+        + command
+    )
+    try:
+        response = httpx.get(
+            "https://learn.microsoft.com/api/search",
+            params={"search": command, "locale": "en-us", "$top": 10},
+            timeout=6,
+        )
+        response.raise_for_status()
+        for item in response.json()["results"]:
+            if item["url"] != expected:
+                continue
+            text = item["description"].split("In this article")[-1].strip()
+            sentence = text.split(". ")[0].rstrip(".")
+            if 25 <= len(sentence) <= 500 and "..." not in sentence:
+                return dict(
+                    name="Microsoft Learn",
+                    location=command,
+                    text=f"{command} — {sentence}.",
+                    url=expected,
+                )
+    except (httpx.HTTPError, LookupError, TypeError, ValueError, AttributeError):
+        return None
+
 
 def search(topic):
     phrase, domain = PUBLIC[topic]

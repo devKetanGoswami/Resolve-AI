@@ -110,6 +110,22 @@ def respond(s):
 
 def external(s, encoder):
     q = s["question"].lower()
+    for command in providers.COMMANDS:
+        if re.fullmatch(
+            r"(?:what is |what does |define |explain )?(?:the )?"
+            + command
+            + r"(?: command)?(?: do)?[?.! ]*",
+            q,
+        ):
+            hit = providers.command_reference(command)
+            if hit:
+                return dict(
+                    kind="web",
+                    answer=hit["text"],
+                    sources=[hit],
+                    trace=["Microsoft Learn search", "Verified command reference"],
+                )
+            break
     for topic, keywords in TOPICS.items():
         if re.search(r"\b" + topic + r"\b", q) and any(k in q for k in keywords):
             hit = providers.search(topic)

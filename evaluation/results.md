@@ -1,6 +1,6 @@
 # Retrieval evaluation
 
-Local CPU, one warm model, fresh synthetic index, providers disabled. Median graph time 5.2 ms, excluding startup and HTTP.
+Local CPU, one warm model, fresh synthetic index, providers disabled. Median graph time 6.0 ms, excluding startup and HTTP.
 
 * Correct top source and required substring in answer — 14/14
 * Correct abstentions — 6/6
