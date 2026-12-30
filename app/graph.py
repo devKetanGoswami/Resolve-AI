@@ -128,10 +128,13 @@ def external(s, encoder):
             break
     for topic, keywords in TOPICS.items():
         if re.search(r"\b" + topic + r"\b", q) and any(k in q for k in keywords):
-            hit = providers.search(topic)
-            if hit:
-                vectors = encoder.encode([s["question"], hit["text"]])
-                score = float(vectors[0] @ vectors[1])
+            hits = providers.search(topic)
+            if hits:
+                vectors = encoder.encode([s["question"], *(h["text"] for h in hits)])
+                scores = vectors[1:] @ vectors[0]
+                best = int(scores.argmax())
+                hit = hits[best]
+                score = float(scores[best])
                 if score >= 0.35:
                     return dict(
                         kind="web",

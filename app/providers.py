@@ -1,15 +1,21 @@
 """External requests use constants or server-owned demo content exclusively."""
 
+import logging
 import os
 from urllib.parse import urlsplit
 
 import httpx
 
+logger = logging.getLogger(__name__)
+
 # Every allowed network search is visible here. Never interpolate user input.
 PUBLIC = {
     "chrome": ("clear cache Chrome desktop", "support.google.com"),
     "teams": ("Microsoft Teams troubleshoot microphone", "support.microsoft.com"),
-    "outlook": ("Microsoft Outlook automatic replies", "support.microsoft.com"),
+    "outlook": (
+        "How to set up automatic replies in Outlook out of office settings",
+        "support.microsoft.com",
+    ),
 }
 
 COMMANDS = ("ipconfig", "nslookup", "hostname", "tracert")
@@ -60,6 +66,7 @@ def search(topic):
             timeout=6,
         )
         response.raise_for_status()
+        hits = []
         for item in response.json()["results"]:
             url = item["url"]
             if urlsplit(url).netloc != domain or not url.startswith(
@@ -68,11 +75,22 @@ def search(topic):
                 continue
             excerpt = item["content"][:650].strip()
             if excerpt and float(item["score"]) >= 0.5:
-                return dict(
-                    name=domain, location="Public documentation", text=excerpt, url=url
+                hits.append(
+                    dict(
+                        name=domain,
+                        location="Public documentation",
+                        text=excerpt,
+                        url=url,
+                    )
                 )
+        if not hits:
+            logger.warning("Tavily returned no eligible vendor passages")
+        return hits
+    except httpx.HTTPStatusError as exc:
+        logger.warning("Tavily HTTP status %d", exc.response.status_code)
     except (httpx.HTTPError, LookupError, TypeError, ValueError, AttributeError):
-        return None
+        logger.warning("Tavily request or result parsing failed")
+    return []
 
 
 def select_lines(hit):
@@ -82,19 +100,25 @@ def select_lines(hit):
     if not key or not hit.get("demo"):
         return original, False
     lines = original.split(". ")
+    model = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
     try:
         response = httpx.post(
             "https://api.groq.com/openai/v1/chat/completions",
             headers={"Authorization": f"Bearer {key}"},
             json={
-                "model": os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+                "model": model,
+                **(
+                    {"reasoning_effort": "low"}
+                    if model.startswith("openai/gpt-oss")
+                    else {}
+                ),
                 "temperature": 0,
-                "max_tokens": 64,
+                "max_completion_tokens": 512,
                 "messages": [
                     {
                         "role": "user",
                         "content": "Select the sentences needed for a complete support procedure. Keep warnings. "
-                        "Return only comma-separated zero-based sentence numbers. "
+                        "Always include sentence 0. Return only comma-separated zero-based sentence numbers. "
                         + str(list(enumerate(lines))),
                     }
                 ],
@@ -106,6 +130,10 @@ def select_lines(hit):
         indices = sorted(set(int(x) for x in value.split(",")))
         if indices[0] == 0 and indices[-1] < len(lines):
             return ". … ".join(lines[i] for i in indices), True
+    except httpx.HTTPStatusError as exc:
+        logger.warning("Groq HTTP status %d", exc.response.status_code)
+        return original, False
     except (httpx.HTTPError, LookupError, TypeError, ValueError, AttributeError):
         pass
+    logger.warning("Groq request or selection validation failed")
     return original, False
