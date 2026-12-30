@@ -71,6 +71,8 @@ def main():
         report = (
             f"""# Retrieval evaluation
 
+See the separate [live provider evaluation](live-results.md) for Groq and Tavily.
+
 Local CPU, one warm model, fresh synthetic index, providers disabled. Median graph time {median(elapsed):.1f} ms, excluding startup and HTTP.
 
 * Correct top source and required substring in answer — {correct}/{positive}

@@ -124,6 +124,11 @@ def test_public_search_boundary(client, monkeypatch):
                         "score": 1,
                     },
                     {
+                        "url": "https://support.google.com/unrelated",
+                        "content": "Change the font size on a mobile device.",
+                        "score": 0.99,
+                    },
+                    {
                         "url": "https://support.google.com/chrome",
                         "content": "To clear Chrome cache open Clear browsing data in Chrome settings.",
                         "score": 0.9,

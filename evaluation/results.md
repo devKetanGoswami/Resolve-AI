@@ -1,6 +1,8 @@
 # Retrieval evaluation
 
-Local CPU, one warm model, fresh synthetic index, providers disabled. Median graph time 6.0 ms, excluding startup and HTTP.
+See the separate [live provider evaluation](live-results.md) for Groq and Tavily.
+
+Local CPU, one warm model, fresh synthetic index, providers disabled. Median graph time 6.2 ms, excluding startup and HTTP.
 
 * Correct top source and required substring in answer — 14/14
 * Correct abstentions — 6/6

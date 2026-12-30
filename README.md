@@ -1,6 +1,6 @@
 # ResolveAI
 
-[Open the live demo](https://resolveai-atlas.onrender.com) · [Architecture and reference audit](docs/design.md) · [Evaluation](evaluation/results.md) · [Interview and rebuild guide](docs/interview.md)
+[Open the live demo](https://resolveai-atlas.onrender.com) · [Architecture and reference audit](docs/design.md) · [Live evaluation](evaluation/live-results.md) · [Offline benchmark](evaluation/results.md) · [Interview and rebuild guide](docs/interview.md)
 
 ResolveAI answers employee support questions from fictional Atlas handbooks. It returns a verifiable passage, retries a weak search once and offers a confirmed local ticket when evidence runs out. Expand **Agent trace** to see the actual route and evidence score.
 
@@ -67,10 +67,10 @@ No API key is required. For optional features, copy [.env.example](.env.example)
 | Setting | Behavior |
 |---|---|
 | DB_PATH | Defaults to data/resolve.db. Point at a writable persistent volume for durability |
-| GROQ_API_KEY and GROQ_MODEL | Optional sentence selection for sample passages. Defaults to llama-3.3-70b-versatile. Invalid responses fall back to the original passage |
+| GROQ_API_KEY and GROQ_MODEL | Optional sentence selection for sample passages. Defaults to openai/gpt-oss-20b. Invalid responses fall back to the original passage |
 | TAVILY_API_KEY | Optional vendor search for Chrome cache, Teams microphone and Outlook automatic replies |
 
-Groq receives only a list of sample sentences. Search requests use hardcoded phrases only. Neither service receives a raw question, chat history, ticket, upload or filename. The public lookup can reveal which predefined topic was selected. A vendor response is quoted as untrusted text. Only approved HTTPS links are shown. The default deployment runs extractive answers with key-free Learn lookups for ipconfig, nslookup, hostname and tracert.
+Groq receives only a list of sample sentences. Search requests use hardcoded phrases only. Neither service receives a raw question, chat history, ticket, upload or filename. The public lookup can reveal which predefined topic was selected. A vendor response is quoted as untrusted text. Only approved HTTPS links are shown. Without API keys the app runs extractive answers with key-free Learn lookups for ipconfig, nslookup, hostname and tracert.
 
 ## Tests and evaluation
 
@@ -80,7 +80,17 @@ uv run python -m pytest -q
 uv run python -m evaluation.run
 ```
 
-Nine API and integration tests cover parsing, scope, confirmation, retry limits, vendor boundaries and malformed model output. Tests use real embeddings, temporary SQLite databases and mocked vendor calls. The evaluation rewrites [the results table](evaluation/results.md) with individual cases and warm latency.
+Eleven tests cover parsing, scope, confirmation, retry limits, vendor boundaries, malformed model output and the live evaluation checks. Tests use real embeddings, temporary SQLite databases and mocked vendor calls. The evaluation rewrites [the offline results table](evaluation/results.md) with individual cases and warm latency.
+
+### Live provider checks
+
+[Render verification](evaluation/live-results.md) passed **5/5** after the provider update. Groq selected evidence for VPN and PTO, Tavily cited Google and Microsoft support pages, and the unsupported contract-price request triggered an abstention. The public service uses Groq for sentence selection and compares up to three eligible Tavily passages locally. To try the web route, ask **How do I clear the Chrome cache?**
+
+For a service you operate, add the two provider keys in Render under **Environment → Environment Variables** and choose **Save and deploy**. Keep them out of Git, chat, screenshots and frontend builds. Use dedicated keys with usage limits for public deployments. The health endpoint reports configuration flags only. It cannot validate credentials.
+
+With both providers enabled, the operator can run `uv run python -m evaluation.live` against the public demo. This opt-in command uses provider quota, requires no local keys and writes `evaluation/live-results.md`. It checks two Groq selections, two Tavily citations and one abstention, then clears its own temporary workspace. CI never runs the live command.
+
+### Offline results
 
 | Development check | Result |
 |---|---:|
