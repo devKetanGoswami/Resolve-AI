@@ -1,6 +1,6 @@
 # ResolveAI
 
-[Open the live demo](https://resolveai-atlas.onrender.com) · [Architecture and reference audit](docs/design.md) · [Live evaluation](evaluation/live-results.md) · [Offline benchmark](evaluation/results.md) · [Interview and rebuild guide](docs/interview.md)
+[Open the live demo](https://resolveai-atlas.onrender.com) · [Architecture and reference audit](docs/design.md) · [Live evaluation](evaluation/live-results.md) · [Offline benchmark](evaluation/results.md)
 
 ResolveAI answers employee support questions from fictional Atlas handbooks. It returns a verifiable passage, retries a weak search once and offers a confirmed local ticket when evidence runs out. Expand **Agent trace** to see the actual route and evidence score.
 
